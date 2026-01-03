@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.example.diary.HelloController" stylesheets="@styles.css">
+    <left>
+        <VBox spacing="15" styleClass="sidebar" prefWidth="250">
+            <padding>
+                <Insets top="20" right="15" bottom="20" left="15"/>
+            </padding>
+
+            <Label text="%app.title" styleClass="header-label"/>
+
+            <HBox spacing="5" alignment="CENTER">
+                <TextField fx:id="searchField" promptText="%search.prompt" styleClass="search-field" HBox.hgrow="ALWAYS"/>
+                <Button text="🔍" onAction="#onSearch" style="-fx-padding: 5 8 5 8;"/>
+            </HBox>
+
+            <ListView fx:id="entryListView" VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="10" alignment="CENTER">
+                <Button text="%button.new_entry" onAction="#onNewEntry" styleClass="button-primary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER">
+                <Button text="%button.refresh" onAction="#onRefresh" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER">
+                <Button text="%button.logout" onAction="#onLogout" styleClass="button-danger" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+    </left>
+
+    <center>
+        <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE">
+            <Tab text="%tab.dashboard" onSelectionChanged="#onDashboardSelected">
+                <VBox spacing="20">
+                    <padding>
+                        <Insets top="20" right="30" bottom="20" left="30"/>
+                    </padding>
+                    <Label text="%dashboard.title" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #880e4f;"/>
+
+                    <HBox spacing="20">
+                        <VBox style="-fx-background-color: #fce4ec; -fx-padding: 15; -fx-background-radius: 10;" prefWidth="200">
+                            <Label text="%dashboard.total_entries" style="-fx-font-size: 14px; -fx-text-fill: #880e4f;"/>
+                            <Label fx:id="totalEntriesLabel" text="0" style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #d81b60;"/>
+                        </VBox>
+                        <VBox style="-fx-background-color: #fff3e0; -fx-padding: 15; -fx-background-radius: 10;" prefWidth="200">
+                            <Label text="%dashboard.favorites" style="-fx-font-size: 14px; -fx-text-fill: #e65100;"/>
+                            <Label fx:id="totalFavoritesLabel" text="0" style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #f57c00;"/>
+                        </VBox>
+                         <VBox style="-fx-background-color: #e8f5e9; -fx-padding: 15; -fx-background-radius: 10;" prefWidth="200">
+                            <Label text="%dashboard.this_month" style="-fx-font-size: 14px; -fx-text-fill: #1b5e20;"/>
+                            <Label fx:id="entriesThisMonthLabel" text="0" style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #388e3c;"/>
+                        </VBox>
+                    </HBox>
+
+                    <HBox spacing="20" VBox.vgrow="ALWAYS">
+                        <VBox HBox.hgrow="ALWAYS" style="-fx-border-color: #f8bbd0; -fx-border-radius: 5; -fx-padding: 10; -fx-background-color: #ffffff;">
+                            <Label text="%dashboard.entries_per_month" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #880e4f;"/>
+                            <BarChart fx:id="entriesBarChart">
+                                <xAxis>
+                                    <CategoryAxis label="%dashboard.month"/>
+                                </xAxis>
+                                <yAxis>
+                                    <NumberAxis label="%dashboard.entries"/>
+                                </yAxis>
+                            </BarChart>
+                        </VBox>
+                        <VBox HBox.hgrow="ALWAYS" style="-fx-border-color: #f8bbd0; -fx-border-radius: 5; -fx-padding: 10; -fx-background-color: #ffffff;">
+                            <Label text="%dashboard.mood_distribution" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #880e4f;"/>
+                            <PieChart fx:id="moodPieChart"/>
+                        </VBox>
+                    </HBox>
+
+                    <HBox alignment="CENTER_RIGHT" spacing="10">
+                         <Button text="%dashboard.go_to_editor" onAction="#onGoToEditor" styleClass="button-primary"/>
+                         <Button text="%dashboard.view_entries" onAction="#onViewEntries" styleClass="button-primary"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+            <Tab text="%tab.write">
+                <VBox spacing="15">
+                    <padding>
+                        <Insets top="20" right="30" bottom="20" left="30"/>
+                    </padding>
+
+                    <!-- Header: Title and Actions -->
+                    <HBox alignment="CENTER_LEFT" spacing="15">
+                        <Label fx:id="currentEntryLabel" text="%write.new_entry" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #880e4f;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="%button.delete" onAction="#onDeleteEntry" styleClass="button, button-danger" fx:id="deleteButton" visible="false"/>
+                        <Button text="%button.save" onAction="#onSaveEntry" styleClass="button, button-primary"/>
+                    </HBox>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="titleField" promptText="%write.entry_title" style="-fx-font-size: 18px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="emojiComboBox" promptText="😊" styleClass="emoji-combo-box"/>
+                    </HBox>
+
+                    <TextArea fx:id="contentArea" VBox.vgrow="ALWAYS" wrapText="true" promptText="%write.prompt" style="-fx-font-size: 16px; -fx-line-spacing: 5px;"/>
+
+                    <!-- Metadata Controls -->
+                    <HBox spacing="20" alignment="CENTER_LEFT" style="-fx-background-color: #fff; -fx-padding: 10; -fx-background-radius: 5; -fx-border-color: #f8bbd0; -fx-border-radius: 5;">
+                        <Label text="%write.mood"/>
+                        <ComboBox fx:id="moodComboBox" promptText="%write.select_mood" prefWidth="150"/>
+
+                        <Region prefWidth="20"/>
+
+                        <CheckBox fx:id="favoriteCheckBox" text="%write.add_to_favorites"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+            <Tab text="%tab.settings">
+                <ScrollPane fitToWidth="true">
+                    <VBox spacing="20" alignment="TOP_CENTER">
+                        <padding>
+                            <Insets top="30" right="50" bottom="30" left="50"/>
+                        </padding>
+                        <Label text="%settings.title" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #880e4f;"/>
+
+                        <!-- General Settings -->
+                        <VBox spacing="15" styleClass="settings-section">
+                            <Label text="%settings.general" styleClass="settings-header"/>
+                            <GridPane hgap="10" vgap="15">
+                                <columnConstraints>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="150"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <Label text="%settings.theme" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="themeComboBox" promptText="Pink" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
+                                <Label text="%settings.language" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="languageComboBox" promptText="English" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="200"/>
+                                <Label text="%settings.dark_mode" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                <CheckBox fx:id="darkModeCheckBox" text="%settings.enable" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            </GridPane>
+                        </VBox>
+
+                        <!-- Premium/Reminders -->
+                        <VBox spacing="15" styleClass="settings-section">
+                            <Label text="%settings.reminders_premium" styleClass="settings-header"/>
+                             <GridPane hgap="10" vgap="10">
+                                <Label text="%settings.daily_reminder" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <CheckBox text="%settings.enable" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                                <Button text="%settings.go_premium" styleClass="button-primary" GridPane.rowIndex="1" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
+                            </GridPane>
+                        </VBox>
+
+                        <!-- Security -->
+                        <VBox spacing="15" styleClass="settings-section">
+                            <Label text="%settings.security" styleClass="settings-header"/>
+                            <GridPane hgap="10" vgap="10">
+                                <Button text="%settings.manage_lock" onAction="#onLockSettings" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <Button text="%settings.lock_recovery" disable="true" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                                <Label text="%settings.intruder_selfie" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <CheckBox text="%settings.enable_premium" disable="true" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            </GridPane>
+                        </VBox>
+
+                        <!-- Data Management -->
+                        <VBox spacing="15" styleClass="settings-section">
+                            <Label text="%settings.data_management" styleClass="settings-header"/>
+                            <HBox spacing="10">
+                                <Button text="%button.backup" onAction="#onBackup"/>
+                                <Button text="%button.import" onAction="#onImport"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- About -->
+                        <VBox spacing="15" styleClass="settings-section">
+                            <Label text="%settings.about_support" styleClass="settings-header"/>
+                            <HBox spacing="10" alignment="CENTER">
+                                <Button text="%settings.recommend" onAction="#onRecommend"/>
+                                <Button text="%settings.rate_app" onAction="#onRate"/>
+                                <Button text="%settings.privacy_policy" onAction="#onPrivacy"/>
+                                <Button text="%settings.terms" onAction="#onTerms"/>
+                                <Button text="%settings.customer_support" onAction="#onSupport"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <bottom>
+        <HBox styleClass="status-bar" spacing="20">
+            <padding>
+                <Insets top="5" right="15" bottom="5" left="15"/>
+            </padding>
+            <Label fx:id="statusLabel" text="%label.ready" style="-fx-text-fill: #880e4f;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="wordCountLabel" text="0 %info.words" style="-fx-text-fill: #880e4f;"/>
+            <Label fx:id="readingTimeLabel" text="~0 min read" style="-fx-text-fill: #880e4f;"/>
+        </HBox>
+    </bottom>
+</BorderPane>
